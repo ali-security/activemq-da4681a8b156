@@ -125,6 +125,7 @@ import org.apache.activemq.util.ServiceStopper;
 import org.apache.activemq.util.StoreUtil;
 import org.apache.activemq.util.ThreadPoolUtils;
 import org.apache.activemq.util.TimeUtils;
+import org.apache.activemq.util.TypedFactoryFinder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -275,6 +276,10 @@ public class BrokerService implements Service {
     private final List<Runnable> preShutdownHooks = new CopyOnWriteArrayList<>();
 
     static {
+
+        // Do not allow the keys of FactoryFinder lookups done in the broker (for example
+        // STOMP frame translators or web console views) to escape their directory
+        TypedFactoryFinder.installPathValidatingObjectFactory();
 
         try {
             ClassLoader loader = BrokerService.class.getClassLoader();

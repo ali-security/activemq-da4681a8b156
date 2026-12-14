@@ -21,6 +21,7 @@ import org.apache.activemq.transport.CompositeTransport;
 import org.apache.activemq.transport.Transport;
 import org.apache.activemq.transport.TransportAcceptListener;
 import org.apache.activemq.transport.TransportFactory;
+import org.apache.activemq.transport.TransportFactorySupport;
 import org.apache.activemq.transport.TransportFilter;
 import org.apache.activemq.transport.TransportServer;
 import org.apache.activemq.util.ServiceStopper;
@@ -54,6 +55,10 @@ public class ProxyConnector implements Service {
 
     @Override
     public void start() throws Exception {
+
+        // the URIs may not escape the FactoryFinder configured directories
+        TransportFactorySupport.validateFactoryKeys(remote);
+        TransportFactorySupport.validateFactoryKeys(localUri);
 
         this.getServer().setAcceptListener(new TransportAcceptListener() {
             @Override
@@ -143,6 +148,7 @@ public class ProxyConnector implements Service {
         if (bind == null) {
             throw new IllegalArgumentException("You must specify either a server or the bind property");
         }
+        TransportFactorySupport.validateFactoryKeys(bind);
         return TransportFactory.bind(bind);
     }
 
