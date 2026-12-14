@@ -23,6 +23,7 @@ import junit.framework.Test;
 import junit.textui.TestRunner;
 
 import org.apache.activemq.transport.TransportBrokerTestSupport;
+import org.apache.activemq.transport.nio.BrokerNIOSSLTransport;
 
 public class AutoNIOSslTransportBrokerTest extends TransportBrokerTestSupport {
 
@@ -38,7 +39,9 @@ public class AutoNIOSslTransportBrokerTest extends TransportBrokerTestSupport {
 
     @Override
     protected URI getBindURI() throws URISyntaxException {
-        return new URI("auto+nio+ssl://localhost:0?soWriteTimeout=20000");
+        String uri = "auto+nio+ssl://localhost:0?soWriteTimeout=20000";
+        uri = enabledProtocols != null ? uri + "&socket.enabledProtocols=" + enabledProtocols : uri;
+        return new URI(uri);
     }
 
     @Override
@@ -52,6 +55,18 @@ public class AutoNIOSslTransportBrokerTest extends TransportBrokerTestSupport {
 
         maxWait = 10000;
         super.setUp();
+    }
+
+    public void testSslHandshakeRenegotiationTlsv12() throws Exception {
+        testSslHandshakeRenegotiation("TLSv1.2");
+    }
+
+    public void testSslHandshakeRenegotiationTlsv13() throws Exception {
+        testSslHandshakeRenegotiation("TLSv1.3");
+    }
+
+    public void testBrokerSideTransportHandlesHandshakeUpdates() throws Exception {
+        assertBrokerSideTransport(BrokerNIOSSLTransport.class);
     }
 
     public static Test suite() {
